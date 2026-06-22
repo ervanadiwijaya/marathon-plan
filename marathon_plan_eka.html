@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Marathon Plan">
+<title>Marathon Plan — Eka</title>
+<style>
+  :root {
+    --green: #1A8C68;
+    --green-light: #E3F5EF;
+    --green-dark: #0D5C44;
+    --blue: #1A6EBB;
+    --blue-light: #E3EEF9;
+    --purple: #6B63C8;
+    --purple-light: #EEEDFC;
+    --amber: #B5720A;
+    --amber-light: #FDF0DC;
+    --red: #C03A2B;
+    --red-light: #FDECEA;
+    --slate: #5A5856;
+    --slate-light: #F2F0EC;
+    --bg: #F7F6F3;
+    --card: #FFFFFF;
+    --text: #1A1917;
+    --text2: #5A5856;
+    --text3: #9C9895;
+    --border: #E5E2DC;
+    --border2: #D0CCC4;
+    --safe-top: env(safe-area-inset-top, 0px);
+    --safe-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #111110;
+      --card: #1C1B1A;
+      --text: #F0EDE8;
+      --text2: #A09C97;
+      --text3: #6A6662;
+      --border: #2C2B29;
+      --border2: #3C3A37;
+      --green-light: #0D3D2A;
+      --blue-light: #0D2B47;
+      --purple-light: #1C1A4A;
+      --amber-light: #3A2600;
+      --red-light: #3A1010;
+      --slate-light: #222120;
+    }
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 16px; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overscroll-behavior: none;
+  }
+
+  /* ── TOP NAV ── */
+  .topnav {
+    position: sticky; top: 0; z-index: 100;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: calc(var(--safe-top) + 10px) 16px 10px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-title { font-size: 17px; font-weight: 600; letter-spacing: -0.3px; }
+  .nav-subtitle { font-size: 12px; color: var(--text3); margin-top: 1px; }
+  .race-pill {
+    background: var(--green-light); color: var(--green-dark);
+    font-size: 11px; font-weight: 600;
+    padding: 4px 9px; border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  /* ── PHASE TABS ── */
+  .phase-scroll {
+    overflow-x: auto; scrollbar-width: none;
+    padding: 10px 16px;
+    display: flex; gap: 7px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+  }
+  .phase-scroll::-webkit-scrollbar { display: none; }
+  .phase-btn {
+    flex-shrink: 0;
+    font-size: 12px; font-weight: 500;
+    padding: 6px 13px; border-radius: 20px;
+    border: 1px solid var(--border2);
+    background: transparent; color: var(--text2);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .phase-btn.active-p1 { background: var(--green-light); color: var(--green-dark); border-color: var(--green); }
+  .phase-btn.active-p2 { background: var(--blue-light); color: var(--blue); border-color: var(--blue); }
+  .phase-btn.active-p3 { background: var(--purple-light); color: var(--purple); border-color: var(--purple); }
+  .phase-btn.active-p4 { background: var(--amber-light); color: var(--amber); border-color: var(--amber); }
+
+  /* ── PHASE INFO ── */
+  .phase-info {
+    margin: 12px 16px 0;
+    background: var(--card); border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 13px; color: var(--text2); line-height: 1.55;
+    border: 1px solid var(--border);
+  }
+  .phase-info strong { color: var(--text); font-weight: 600; }
+
+  /* ── WEEK CARDS ── */
+  .weeks-container { padding: 12px 16px 100px; }
+  .week-group { margin-bottom: 10px; }
+  .week-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px;
+    background: var(--card); border-radius: 10px 10px 0 0;
+    border: 1px solid var(--border); border-bottom: none;
+    cursor: pointer;
+  }
+  .week-header.collapsed { border-radius: 10px; border-bottom: 1px solid var(--border); }
+  .wh-left { display: flex; align-items: center; gap: 9px; }
+  .week-num {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.05em;
+    color: var(--text3); text-transform: uppercase;
+  }
+  .week-date { font-size: 13px; font-weight: 500; }
+  .week-vol { font-size: 11px; color: var(--text3); }
+  .chevron {
+    width: 18px; height: 18px; color: var(--text3);
+    transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .chevron.open { transform: rotate(180deg); }
+  .week-days {
+    background: var(--card);
+    border: 1px solid var(--border); border-top: none;
+    border-radius: 0 0 10px 10px;
+    overflow: hidden;
+  }
+  .week-days.hidden { display: none; }
+
+  /* ── DAY ROW ── */
+  .day-row {
+    display: flex; align-items: center;
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    gap: 11px;
+    transition: background 0.1s;
+  }
+  .day-row:last-child { border-bottom: none; }
+  .day-row:active { background: var(--bg); }
+  .day-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .dot-run { background: var(--green); }
+  .dot-str { background: var(--purple); }
+  .dot-cross { background: var(--blue); }
+  .dot-tempo { background: #E07820; }
+  .dot-longrun { background: #C03A2B; }
+  .dot-prep { background: #B5720A; }
+  .dot-rest { background: var(--border2); }
+  .dot-race { background: #C03A2B; }
+  .day-info { flex: 1; min-width: 0; }
+  .day-name-date { font-size: 11px; color: var(--text3); margin-bottom: 2px; }
+  .day-name-date.today-mark { color: var(--green); font-weight: 600; }
+  .day-label { font-size: 14px; font-weight: 500; }
+  .day-detail-short { font-size: 12px; color: var(--text2); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .day-chevron { color: var(--text3); font-size: 16px; flex-shrink: 0; }
+  .today-ring {
+    outline: 2px solid var(--green);
+    outline-offset: -2px;
+    border-radius: 3px;
+  }
+
+  /* ── BOTTOM SHEET ── */
+  .sheet-overlay {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(0,0,0,0.4);
+    display: none;
+    align-items: flex-end;
+    -webkit-backdrop-filter: blur(2px);
+    backdrop-filter: blur(2px);
+  }
+  .sheet-overlay.open { display: flex; }
+  .sheet {
+    background: var(--card);
+    width: 100%; max-height: 92vh;
+    border-radius: 18px 18px 0 0;
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    padding-bottom: var(--safe-bottom);
+    animation: slideUp 0.28s cubic-bezier(0.32,0.72,0,1);
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+  .sheet-handle-wrap {
+    padding: 10px 0 4px;
+    display: flex; justify-content: center;
+    flex-shrink: 0;
+  }
+  .sheet-handle {
+    width: 36px; height: 4px; border-radius: 2px;
+    background: var(--border2);
+  }
+  .sheet-header {
+    padding: 0 20px 14px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .sheet-day-label { font-size: 11px; color: var(--text3); margin-bottom: 3px; }
+  .sheet-title { font-size: 20px; font-weight: 700; letter-spacing: -0.4px; }
+  .sheet-subtitle { font-size: 13px; color: var(--text2); margin-top: 3px; }
+  .sheet-tags { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px; font-weight: 600;
+    padding: 3px 9px; border-radius: 20px;
+  }
+  .tag-run { background: var(--green-light); color: var(--green-dark); }
+  .tag-str { background: var(--purple-light); color: var(--purple); }
+  .tag-cross { background: var(--blue-light); color: var(--blue); }
+  .tag-longrun { background: var(--red-light); color: var(--red); }
+  .tag-tempo { background: #FDF0DC; color: #7A4C00; }
+  .tag-prep { background: var(--amber-light); color: var(--amber); }
+  .tag-rest { background: var(--slate-light); color: var(--slate); }
+  .tag-race { background: var(--red-light); color: var(--red); }
+  .sheet-stats {
+    display: grid; grid-template-columns: repeat(3, 1fr);
+    gap: 8px; padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  .stat-box { background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+  .stat-label { font-size: 10px; color: var(--text3); margin-bottom: 2px; }
+  .stat-val { font-size: 14px; font-weight: 600; }
+  .sheet-body { overflow-y: auto; -webkit-overflow-scrolling: touch; flex: 1; padding: 16px 20px; }
+  .steps-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.07em;
+    text-transform: uppercase; color: var(--text3);
+    margin-bottom: 12px;
+  }
+  .step-item { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .step-item:last-child { border-bottom: none; }
+  .step-circle {
+    width: 24px; height: 24px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    flex-shrink: 0; margin-top: 1px;
+  }
+  .sc-run { background: var(--green-light); color: var(--green-dark); }
+  .sc-str { background: var(--purple-light); color: var(--purple); }
+  .sc-cross { background: var(--blue-light); color: var(--blue); }
+  .sc-longrun { background: var(--red-light); color: var(--red); }
+  .sc-tempo { background: #FDF0DC; color: #7A4C00; }
+  .sc-prep { background: var(--amber-light); color: var(--amber); }
+  .sc-rest { background: var(--slate-light); color: var(--slate); }
+  .sc-race { background: var(--red-light); color: var(--red); }
+  .step-content { flex: 1; }
+  .step-name { font-size: 14px; font-weight: 600; margin-bottom: 3px; line-height: 1.3; }
+  .step-desc { font-size: 13px; color: var(--text2); line-height: 1.55; }
+  .tip-box {
+    background: var(--bg); border-radius: 10px;
+    padding: 12px 14px; margin-top: 16px;
+    font-size: 13px; color: var(--text2); line-height: 1.6;
+    border-left: 3px solid var(--border2);
+  }
+  .tip-box strong { color: var(--text); font-weight: 600; }
+  .close-btn {
+    position: absolute; top: 16px; right: 16px;
+    width: 30px; height: 30px; border-radius: 50%;
+    background: var(--bg); border: none;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; color: var(--text2); font-size: 18px;
+    font-weight: 300;
+  }
+
+  /* ── TODAY BUTTON ── */
+  .today-fab {
+    position: fixed; bottom: calc(16px + var(--safe-bottom)); right: 16px;
+    background: var(--green); color: white;
+    font-size: 13px; font-weight: 600;
+    padding: 10px 18px; border-radius: 22px;
+    border: none; cursor: pointer; z-index: 50;
+    box-shadow: 0 4px 16px rgba(26,140,104,0.35);
+    display: flex; align-items: center; gap: 6px;
+  }
+
+  .phase-label {
+    display: flex; align-items: center; gap: 6px;
+    padding: 10px 16px 4px;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.07em; text-transform: uppercase;
+    color: var(--text3);
+  }
+</style>
+</head>
+<body>
+
+<div class="topnav">
+  <div>
+    <div class="nav-title">Marathon Plan 🏃‍♀️</div>
+    <div class="nav-subtitle">Eka · 22 Jun – 15 Nov 2026 · 20 Minggu</div>
+  </div>
+  <div class="race-pill">🏅 15 Nov</div>
+</div>
+
+<div class="phase-scroll" id="phaseTabs"></div>
+<div class="phase-info" id="phaseInfo"></div>
+<div class="weeks-container" id="weeksContainer"></div>
+
+<button class="today-fab" onclick="jumpToToday()">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+  Hari ini
+</button>
+
+<div class="sheet-overlay" id="sheetOverlay" onclick="closeSheet(event)">
+  <div class="sheet" id="sheet">
+    <div class="sheet-handle-wrap"><div class="sheet-handle"></div></div>
+    <button class="close-btn" onclick="closeSheet()">&times;</button>
+    <div class="sheet-header">
+      <div class="sheet-day-label" id="shDayLabel"></div>
+      <div class="sheet-title" id="shTitle"></div>
+      <div class="sheet-subtitle" id="shSub"></div>
+      <div class="sheet-tags" id="shTags"></div>
+    </div>
+    <div class="sheet-stats" id="shStats"></div>
+    <div class="sheet-body">
+      <div class="steps-title">Langkah demi langkah</div>
+      <div id="shSteps"></div>
+      <div class="tip-box" id="shTip"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const TODAY_STR = "2026-06-22";
+const RACE_DATE = "2026-11-15";
+
+const DAYS_ID = ["Senin","Selasa","Rabu","Kamis","Jumat","Sabtu","Minggu"];
+const MONTHS_ID = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+
+function dateStr(d) {
+  return `${String(d.getDate()).padStart(2,'0')} ${MONTHS_ID[d.getMonth()]}`;
+}
+function addDays(dateStr, n) {
+  const d = new Date(dateStr);
+  d.setDate(d.getDate() + n);
+  return d;
+}
+function toISO(d) {
+  return d.toISOString().slice(0,10);
+}
+
+// ── PHASE DATA ──
+const PHASES = {
+  1: { label:"Fase 1 — Base", shortLabel:"Base", color:"p1",
+    info:"<strong>Fokus tunggal:</strong> Paksa semua lari ke Z2 (HR ≤143 bpm). Cadence naik 2 spm tiap 2 minggu (161→167). Volume: 40–45 km/bulan. Strength 2×/minggu. Long run Minggu mulai 14 km, naik 2 km tiap 2 minggu." },
+  2: { label:"Fase 2 — Build", shortLabel:"Build", color:"p2",
+    info:"<strong>Volume naik ke 55–65 km/bulan.</strong> Masukkan 1 sesi tempo (20→30 mnt Z3) per minggu. Long run naik ke 22–28 km. Cadence target 168–172 spm. HR avg mulai turun ke &lt;150 bpm." },
+  3: { label:"Fase 3 — Peak", shortLabel:"Peak", color:"p3",
+    info:"<strong>Long run terpanjang: 32 km</strong> di minggu pertama. Volume 65–70 km. Race pace run setiap Rabu. Strength maintenance saja — <em>jangan coba PR angkatan baru</em>." },
+  4: { label:"Fase 4 — Taper", shortLabel:"Taper", color:"p4",
+    info:"<strong>Volume turun 40–50%.</strong> Jaga kualitas, bukan kuantitas. Karbohidrat loading, tidur 8 jam, hidrasi 2.5 L/hari. <strong>Race Day: Minggu 15 November 2026.</strong> Target: 5:30–5:45." },
+};
+
+// ── DAY DETAILS ──
+function getDayData(type, wn, dow, phase) {
+  const bi = wn - 8; // build index 0-7
+  const pi = wn - 16; // peak index 0-1
+  const ti = wn - 18; // taper index 0-2
+
+  const lr = {
+    1:[14,14,16,16,18,18,18],
+    2:[22,22,24,24,26,26,28,28],
+    3:[32,28],
+    4:[16,10,4]
+  };
+
+  const DETAILS = {
+    run_base: {
+      title:"Easy Run",
+      sub:"Aerobik base — HR ≤143 bpm",
+      tags:[{label:"Lari",cls:"tag-run"}],
+      stats:[{l:"Jarak",v:wn<=3?"5 km":"6 km"},{l:"HR target",v:"≤143 bpm"},{l:"Cadence",v:`${159+(Math.floor((wn-1)/2))*2}+ spm`}],
+      steps:[
+        {n:"Warm-up dinamis 5 menit",d:"Leg swing maju-mundur 10×, hip circle 10×, high knee jalan 20 langkah, ankle roll. Jangan langsung lari."},
+        {n:"Aktifkan HR alarm di Garmin",d:"Set upper limit 143 bpm — wajib di setiap sesi Fase 1. Kalau alarm bunyi → jalan sampai HR turun ke 130, baru lari lagi."},
+        {n:"Lari dengan pace mengikuti HR",d:"Mulai sangat pelan — mungkin 10–11 mnt/km. Nasal breathing test: kalau masih bisa napas lewat hidung, pace sudah benar."},
+        {n:"Fokus cadence pakai metronom",d:`Target ${159+(Math.floor((wn-1)/2))*2} spm. Gunakan app metronom gratis atau playlist BPM sesuai target. Langkah pendek, pendaratan di bawah pinggul.`},
+        {n:"Cool-down jalan 3–5 mnt + stretch",d:"Calf 30 dtk/sisi, quad, hamstring, hip flexor. Jangan skip."}
+      ],
+      tip:"<strong>Ingat:</strong> HR ≤143 lebih penting dari jarak dan pace. Pace 10:30/km di Z2 jauh lebih bermanfaat untuk marathon daripada 8:00/km di Z4."
+    },
+    run_drill: {
+      title:"Easy Run + Cadence Drill",
+      sub:"5 km Z2 + drill neuromuscular",
+      tags:[{label:"Lari",cls:"tag-run"},{label:"Drill",cls:"tag-run"}],
+      stats:[{l:"Jarak",v:"5 km"},{l:"HR target",v:"≤143 bpm"},{l:"Drill",v:"6×20 detik"}],
+      steps:[
+        {n:"Warm-up 5 mnt + high knee & butt kick",d:"Tambahkan 10× high knee dan 10× butt kick untuk aktivasi hip lebih dalam."},
+        {n:"Easy run 30–35 menit Z2",d:"HR ≤143 bpm. Bahu rileks, tangan tidak mengepal, muka santai."},
+        {n:"Cadence drill — 6×20 detik",d:"Lari dengan langkah super cepat tapi pendek selama 20 detik. Bukan sprint — kaki yang cepat, bukan badan maju kencang. Istirahat jalan 60 detik antar set."},
+        {n:"High knee drill — 2×30 meter",d:"Angkat lutut setinggi pinggang sambil berlari pelan. Latih koordinasi hip."},
+        {n:"Cool-down + calf stretch",d:"Calf stretch di tembok 45 dtk/sisi."}
+      ],
+      tip:"<strong>Target cadence hari ini:</strong> Naik 1–2 spm dari Senin. Ukur di Garmin. Tiap 2 minggu naik 2–3 spm sampai 170 spm."
+    },
+    str_a: {
+      title:"Strength A — Lower & Glutes",
+      sub:"Sesi paling kritis untuk anti cedera",
+      tags:[{label:"Strength",cls:"tag-str"}],
+      stats:[{l:"Durasi",v:"45 mnt"},{l:"Fokus",v:"Glutes & Hip"},{l:"Sets",v:"3 set · 60 dtk rest"}],
+      steps:[
+        {n:"Warm-up 5 mnt",d:"Jumping jack 30 dtk, hip circle, leg swing, bodyweight squat 10×."},
+        {n:"Hip Thrust — 3×12",d:"Punggung di bangku/sofa. Dorong pinggul ke atas, squeeze glutes, tahan 1 dtk. Latihan paling kritis untuk pelari — glutes lemah = cedera lutut."},
+        {n:"Single-Leg Squat (assist) — 3×10/sisi",d:"Pegang dinding/kursi. Turun 3 hitungan, naik 1 hitungan. Kekuatan & stabilitas fungsional lari."},
+        {n:"Romanian Deadlift — 3×12",d:"Turunkan beban sambil pinggul mundur, punggung lurus. Rasakan hamstring tertarik. Gunakan dumbbell/botol berisi pasir."},
+        {n:"Clamshell — 3×15/sisi",d:"Tidur miring, band di lutut, buka lutut ke atas. Hip abductor = pencegah IT band syndrome."},
+        {n:"Step-up — 3×10/sisi",d:"Naik turun bangku/tangga, dorong dari kaki atas."},
+        {n:"Cool-down stretch 5 mnt",d:"Hip flexor lunge, pigeon pose 45 dtk/sisi, figure-4 untuk glutes."}
+      ],
+      tip:"<strong>80% cedera lari</strong> (shin splint, runner's knee, ITBS) berasal dari glutes & hip yang lemah. Strength 2×/minggu adalah investasi terpenting untuk marathon tanpa cedera."
+    },
+    str_b: {
+      title:"Strength B — Core & Upper",
+      sub:"Core untuk postur lari km 35+",
+      tags:[{label:"Strength",cls:"tag-str"}],
+      stats:[{l:"Durasi",v:"45 mnt"},{l:"Fokus",v:"Core & Postur"},{l:"Sets",v:"3 set · 60 dtk rest"}],
+      steps:[
+        {n:"Warm-up 5 mnt",d:"Arm circle, thoracic rotation, cat-cow 10×, shoulder tap plank 10×."},
+        {n:"Dead Bug — 3×10/sisi",d:"Tidur telentang, angkat kaki 90° dan tangan ke atas. Turunkan tangan kanan + kaki kiri bersamaan, bergantian. Core kuat = postur tidak ambruk di km 30."},
+        {n:"Plank variasi — 3×45 dtk",d:"Set 1: plank biasa. Set 2: side plank kanan. Set 3: side plank kiri. Pinggul tidak turun."},
+        {n:"Bird Dog — 3×10/sisi",d:"Merangkak, angkat tangan kanan + kaki kiri, tahan 2 dtk, turunkan perlahan. Anti-rotation stability."},
+        {n:"Push-up — 3×10–15",d:"Badan lurus seperti plank. Variasikan push-up sempit (tricep) di minggu 3–4."},
+        {n:"Dumbbell Row — 3×12/sisi",d:"Satu lutut di bangku, tarik dumbbell ke pinggang. Punggung kuat menjaga postur di km 35+."},
+        {n:"Hollow Body Hold — 3×30 dtk",d:"Tidur, angkat bahu dan kaki dari lantai, tangan ke telinga. Deep core stabilizer."}
+      ],
+      tip:"<strong>Core untuk pelari bukan sixpack.</strong> Dead bug, bird dog, hollow body melatih deep stabilizer yang menjaga postur efisien ketika sudah 4 jam di kaki."
+    },
+    cross: {
+      title:"Cross Training + Mobility",
+      sub:"Zero impact + foam rolling wajib",
+      tags:[{label:"Cross",cls:"tag-cross"}],
+      stats:[{l:"Durasi",v:"60 mnt"},{l:"Cross",v:"30 mnt"},{l:"Foam roll",v:"15 mnt WAJIB"}],
+      steps:[
+        {n:"Pilih 1 aktivitas cross (30 mnt)",d:"Renang (terbaik: zero impact, buka bahu). Sepeda statis. Yoga flow. Jalan cepat. Pilih yang paling mudah diakses."},
+        {n:"Foam rolling — 15 mnt WAJIB",d:"Betis 60 dtk/sisi. IT band 60 dtk/sisi. Glutes/piriformis. Thoracic spine. Berhenti di titik nyeri 30–45 dtk."},
+        {n:"Hip flexor stretch — 90 dtk/sisi",d:"Lunge rendah, lutut belakang di lantai, condongkan pinggul ke depan. Penting untuk pelari yang banyak duduk."},
+        {n:"Pigeon pose — 60 dtk/sisi",d:"Buka glutes dan piriformis. Napas dalam, biarkan otot rileks."},
+        {n:"Ankle mobility — 2 mnt",d:"Ankle circle 10× tiap arah, calf raise 15×."}
+      ],
+      tip:"<strong>Jangan skip Kamis.</strong> Recovery aktif membantu tubuh membangun adaptasi dari latihan Senin–Rabu. Tidur + recovery = tempat otot tumbuh."
+    },
+    prep: {
+      title:"Rest + Persiapan Long Run",
+      sub:"Karbo loading & tidur awal",
+      tags:[{label:"Rest",cls:"tag-prep"}],
+      stats:[{l:"Aktivitas",v:"Minimal"},{l:"Tidur",v:"Jam 9 malam"},{l:"Hidrasi",v:"2.5 L"}],
+      steps:[
+        {n:"Istirahat atau jalan santai 15 mnt",d:"Tidak ada latihan. Kalau mau bergerak, jalan kaki biasa saja."},
+        {n:"Karbohidrat lebih banyak hari ini",d:"Nasi 2 porsi, roti, oatmeal, pisang. Isi glycogen untuk long run besok."},
+        {n:"Siapkan semua perlengkapan",d:"Sepatu, pakaian, Garmin (charge!), 2–3 gel/kurma, botol air, sunscreen. Siapkan malam ini supaya tidak buru-buru besok."},
+        {n:"Foam roll ringan 10 mnt",d:"Betis dan IT band saja."},
+        {n:"Tidur jam 9–10 malam",d:"Long run subuh = bangun jam 4:30–5:00. Tidur cukup adalah performance enhancer terbaik dan gratis."}
+      ],
+      tip:"<strong>Sabtu adalah hari persiapan aktif.</strong> Nutrisi dan tidur yang baik hari ini langsung mempengaruhi kualitas long run besok."
+    },
+    longrun_base: {
+      title:`Long Run ${lr[1][wn<=7?wn-1:0]} km`,
+      sub:"Sesi paling kritis — Z1–Z2 mutlak",
+      tags:[{label:"Long Run",cls:"tag-longrun"},{label:"Z2 MUTLAK",cls:"tag-run"}],
+      stats:[{l:"Jarak",v:`${lr[1][Math.min(wn-1,6)]} km`},{l:"HR MUTLAK",v:"≤143 bpm"},{l:"Start",v:"05:00 subuh"}],
+      steps:[
+        {n:"Start subuh jam 05:00",d:"Jakarta jam 8+ sangat panas — HR bisa naik 10–15 bpm. Subuh: suhu 24–26°C. Wajib subuh untuk semua long run."},
+        {n:"Sarapan ringan 1.5 jam sebelum",d:"Roti + selai kacang, atau pisang + oatmeal. Minum 400–500 ml air."},
+        {n:"Km 1–3: jalan + sangat pelan",d:"HR 120–130. Tidak ada terburu-buru. Warm-up berjalan kaki dulu."},
+        {n:"Run-walk kapanpun HR >143",d:"Jalan sampai HR turun ke 130, baru lari lagi. Rasio Fase 1: 5 mnt lari : 2 mnt jalan. Ini metode MAF, bukan kegagalan."},
+        {n:"Minum tiap 20 mnt, gel tiap 45 mnt",d:"Mulai dari km 8. Dehidrasi 2% = HR naik 7–8 bpm — ini penyebab HR meledak."},
+        {n:"Cool-down 2 km terakhir",d:"Pelan-pelankan pace secara gradual. Jangan berhenti mendadak."},
+        {n:"Recovery langsung setelah finish",d:"500 ml air dalam 10 mnt. Makan protein + karbo dalam 30 mnt. Kaki elevasi 10 mnt. Foam roll betis & quad."}
+      ],
+      tip:"<strong>Aturan emas:</strong> Tidak ada pace minimum. Yang penting: selesaikan jarak target dengan HR ≤143 bpm. Long run di Z2 = bangun aerobik engine. Long run di Z4 = hanya menguras energi."
+    },
+    tempo: {
+      title:"Tempo Run",
+      sub:`8–10 km total · Tempo ${Math.min(20 + Math.floor(bi/2)*5, 30)} mnt Z3`,
+      tags:[{label:"Tempo",cls:"tag-tempo"},{label:"Z3",cls:"tag-tempo"}],
+      stats:[{l:"Tempo",v:`${Math.min(20+Math.floor(bi/2)*5,30)} mnt`},{l:"HR Z3",v:"144–163 bpm"},{l:"Pace",v:"~7:30–8:00/km"}],
+      steps:[
+        {n:"Warm-up WAJIB 15 mnt easy jog",d:"Jangan langsung tempo. Jantung & otot butuh warm-up lebih panjang sebelum intensitas meningkat."},
+        {n:`Tempo ${Math.min(20+Math.floor(bi/2)*5,30)} mnt di Z3 (HR 144–163)`,d:"Pace 'comfortably hard' — bisa bicara 3–4 kata tapi tidak nyaman. Bukan sprint. Ini melatih lactate threshold."},
+        {n:"Monitor HR: jangan lebih dari 163",d:"Kalau HR naik ke Z4 (164+), perlambat. Tempo di Z3, bukan all-out."},
+        {n:"Cool-down WAJIB 10 mnt easy jog",d:"Jogging sangat pelan flush laktat dari otot. Penting untuk recovery lebih cepat."},
+        {n:"Stretch hamstring & quad",d:"Otot yang paling bekerja keras di tempo."}
+      ],
+      tip:"<strong>Hanya 1 tempo per minggu.</strong> 80% volume tetap Z2. Jangan tambah lebih dari 5 mnt tempo per 2 minggu. Tempo terlalu sering = overtraining."
+    },
+    str_a_plus: {
+      title:"Strength A+ — Lower + Plyometric",
+      sub:"Power & stability untuk km 35+",
+      tags:[{label:"Strength",cls:"tag-str"},{label:"Plyometric",cls:"tag-str"}],
+      stats:[{l:"Durasi",v:"50 mnt"},{l:"Baru",v:"Box Jump"},{l:"Sets",v:"3–4 set"}],
+      steps:[
+        {n:"Warm-up 7 mnt + jump activation",d:"Tambahkan 10× jumping jack dan 5× jump squat ringan."},
+        {n:"Hip Thrust dengan beban lebih — 4×10",d:"Naikkan beban dari Fase 1. Progressive overload adalah kunci."},
+        {n:"Bulgarian Split Squat — 3×10/sisi",d:"Kaki belakang di bangku, kaki depan melangkah jauh. Turun 4 hitungan. Sangat mirip mekanika lari."},
+        {n:"Box Jump — 3×8",d:"Loncat ke bangku/box, landing lembut lutut sedikit ditekuk. Melatih power dan absorb impact — kunci di km 35+."},
+        {n:"Lateral Band Walk — 3×15/arah",d:"Band di atas lutut, jalan menyamping posisi squat. Glute medius kuat mencegah knee collapse saat lelah."},
+        {n:"Romanian Deadlift — 4×12",d:"Beban sedikit lebih berat dari Fase 1."},
+        {n:"Foam roll betis & IT band 10 mnt",d:"Prioritas setelah plyometric."}
+      ],
+      tip:"<strong>Kapan tambah beban:</strong> Kalau set terakhir terasa mudah (bisa tambah 3–4 rep), naikkan beban 10–15%. Kalau form rusak, pertahankan dulu."
+    },
+    cross_build: {
+      title:"Cross Training + Deep Recovery",
+      sub:"Renang 30 mnt + foam roll intensif",
+      tags:[{label:"Cross",cls:"tag-cross"}],
+      stats:[{l:"Durasi",v:"60 mnt"},{l:"Renang",v:"30 mnt"},{l:"Foam roll",v:"15 mnt intensif"}],
+      steps:[
+        {n:"Renang 30 mnt (direkomendasikan)",d:"Zero impact, full body, buka shoulder untuk postur lari. Alternatif: sepeda statis resistance ringan."},
+        {n:"Foam rolling intensif — 15 mnt",d:"Setelah tempo kemarin, prioritas: IT band (paling butuh), betis, quad. Berhenti 30–45 dtk di titik paling nyeri."},
+        {n:"Hip flexor + piriformis stretch 90 dtk/sisi",d:"Banyak duduk menyebabkan hip flexor memendek — membebani punggung bawah saat lari."},
+        {n:"Contrast kaki (opsional)",d:"5 mnt air dingin + 3 mnt normal, ulangi 2×. Membantu recovery setelah tempo kemarin."}
+      ],
+      tip:"<strong>Tidur Kamis malam</strong> paling kritis setelah tempo Rabu. Target 7–8 jam. Kalau pilih antara tidur dan cross: pilih tidur."
+    },
+    str_b_adv: {
+      title:"Strength B — Core Lanjutan",
+      sub:"Anti-rotation & postur lari efisien",
+      tags:[{label:"Strength",cls:"tag-str"}],
+      stats:[{l:"Durasi",v:"45 mnt"},{l:"Fokus",v:"Anti-rotation"},{l:"Sets",v:"3 set"}],
+      steps:[
+        {n:"Warm-up core activation 5 mnt",d:"Dead bug 5×/sisi, bird dog 5×/sisi hold 3 dtk."},
+        {n:"Hollow Body Rocks — 3×20 reps",d:"Dari hollow body hold, goyang maju-mundur. Dynamic core stability."},
+        {n:"Pallof Press — 3×12/sisi",d:"Band di samping, dorong ke depan tahan 2 dtk, tarik balik. Anti-rotation core — spesifik untuk efisiensi lari."},
+        {n:"Push-up + Row — 3×10",d:"Push-up di atas dumbbell, lalu row kanan dan kiri. Compound chest + back."},
+        {n:"Face Pull / Band Pull Apart — 3×15",d:"Band di depan dada, tarik keluar hingga tangan sejajar telinga. Kesehatan rotator cuff & postur bahu."},
+        {n:"Copenhagen Plank — 3×20 dtk/sisi",d:"Tidur miring, kaki atas di bangku, angkat pinggul. Groin/adductor untuk stabilitas panggul."}
+      ],
+      tip:"<strong>Latihan ini membangun kemampuan</strong> tubuh mempertahankan postur lari efisien ketika sudah lelah di km 35+."
+    },
+    longrun_build: {
+      title:`Long Run ${phase==2?lr[2][Math.min(bi,7)]:lr[1][6]} km`,
+      sub:"Race nutrition practice + Z2 ketat",
+      tags:[{label:"Long Run",cls:"tag-longrun"},{label:"Z2 MUTLAK",cls:"tag-run"}],
+      stats:[{l:"Jarak",v:`${phase==2?lr[2][Math.min(bi,7)]:lr[1][6]} km`},{l:"HR",v:"≤143 bpm"},{l:"Start",v:"05:00 subuh"}],
+      steps:[
+        {n:"Start subuh jam 05:00",d:"Wajib subuh untuk semua long run panjang di Jakarta."},
+        {n:"Race nutrition practice",d:"Coba gel/isotonic yang akan dipakai di race. Stomach issues di race bisa dihindari kalau sudah diuji di long run."},
+        {n:"Pacing: sangat konservatif",d:"Km 1–5: jalan + sangat pelan (HR 120–133). Km 5–15: easy Z2 (HR 133–143). Km 15+: pertahankan."},
+        {n:"Run-walk 6 mnt : 1 mnt",d:"Target Fase 2. Tapi kalau HR naik, selalu prioritaskan HR bukan ratio."},
+        {n:"Mental training km 20+",d:"Fokus 1 km ke depan. 'Pace santai, napas tenang, cadence 170.'"},
+        {n:"Post-run recovery protokol",d:"Minum 600 ml dalam 20 mnt. Makan karbo + protein dalam 30 mnt. Kaki elevasi 15 mnt. Foam roll."}
+      ],
+      tip:"<strong>Aturan 10%:</strong> Jarak long run tidak boleh naik lebih dari 10% per minggu. Naik terlalu cepat = stress fracture dan overuse injury."
+    },
+    peak_easy: {
+      title:"Easy Run Ringan",
+      sub:"7–8 km · sangat ringan setelah peak week",
+      tags:[{label:"Lari",cls:"tag-run"}],
+      stats:[{l:"Jarak",v:"7–8 km"},{l:"HR",v:"≤140 bpm"},{l:"Effort",v:"Sangat ringan"}],
+      steps:[
+        {n:"Easy run murni — jangan push",d:"HR ≤140 bpm. Cadence sudah natural di 170+ spm."},
+        {n:"Body scan saat lari",d:"Bahu rileks? Tangan tidak mengepal? Muka santai? Kepala tegak? Postur efisien menghemat energi di km 35+ race."},
+        {n:"Periksa tanda overtraining",d:"HR istirahat naik 7+ bpm, sulit tidur, mood sangat buruk, nyeri sendi. Kalau 2+ tanda muncul: istirahat hari ini."}
+      ],
+      tip:"<strong>Fase 3 bukan waktu push harder.</strong> Training sudah cukup. Tugasnya: pertahankan kondisi tanpa tambah cedera."
+    },
+    peak_str: {
+      title:"Strength Maintenance",
+      sub:"Volume turun 30% · No plyometric",
+      tags:[{label:"Strength",cls:"tag-str"},{label:"Maintenance",cls:"tag-rest"}],
+      stats:[{l:"Durasi",v:"35 mnt"},{l:"Intensitas",v:"Medium-low"},{l:"Plyo",v:"DIHENTIKAN"}],
+      steps:[
+        {n:"Volume turun 20–30% dari Fase 2",d:"Maintenance — pertahankan kekuatan, jangan tingkatkan."},
+        {n:"Hip Thrust — 3×8 (beban sama)",d:"Kualitas bukan kuantitas."},
+        {n:"Single-leg deadlift — 3×8/sisi",d:"Fokus propriosepsi & keseimbangan, bukan beban berat."},
+        {n:"Core: dead bug + bird dog saja",d:"Deep core stabilizer tetap dilatih sampai taper."},
+        {n:"STOP plyometric total",d:"Box jump dihentikan. Minimalisir risiko cedera sebelum race."}
+      ],
+      tip:"<strong>Mantra Fase 3: maintain, don't gain.</strong> Cedera strength sekarang = skip race. Tidak worth it."
+    },
+    peak_tempo: {
+      title:"Tempo + Race Pace Run",
+      sub:"10–12 km · simulasi race",
+      tags:[{label:"Tempo",cls:"tag-tempo"},{label:"Race Pace",cls:"tag-run"}],
+      stats:[{l:"Total",v:"10–12 km"},{l:"Tempo",v:"25–30 mnt Z3"},{l:"Race pace",v:"5 km @ 8:10/km"}],
+      steps:[
+        {n:"Warm-up 15 mnt easy",d:"Lebih panjang dari biasa — sesi ini lebih kompleks."},
+        {n:"Tempo 25–30 mnt di Z3",d:"Pace ~7:30–8:00/km. Meningkatkan lactate threshold."},
+        {n:"Recovery jalan/jog 5 mnt",d:"Transisi ke race pace."},
+        {n:"Race pace run 5 km @ 8:10/km",d:"Hapalkan rasanya di kaki dan napas — ini yang harus dipertahankan 42 km."},
+        {n:"Cool-down 10 mnt easy + stretch",d:""}
+      ],
+      tip:"<strong>Tujuan:</strong> tubuh hapal secara fisik seperti apa 8:10/km itu terasa. Di race day, tidak perlu mikir — cukup rasakan."
+    },
+    peak_cross: {
+      title:"Recovery Aktif Ringan",
+      sub:"45 mnt · sangat ringan",
+      tags:[{label:"Cross",cls:"tag-cross"}],
+      stats:[{l:"Durasi",v:"45 mnt"},{l:"Intensitas",v:"Sangat rendah"},{l:"HR",v:"Z1 saja"}],
+      steps:[
+        {n:"Renang atau jalan santai 20–25 mnt",d:"Lebih pendek dari sebelumnya. Long run Minggu adalah yang terpanjang — simpan energi."},
+        {n:"Foam rolling lengkap 15 mnt",d:"Semua area: betis, IT band, quad, glutes, thoracic."},
+        {n:"Tidur Kamis malam: 8 jam",d:"Tidur 2 malam sebelum long run paling mempengaruhi performa."}
+      ],
+      tip:"<strong>Jumat ini: tidak ada latihan berat.</strong> Long run terpanjang 32 km ada di Minggu."
+    },
+    peak_rest_fri: {
+      title:"Rest Total",
+      sub:"Persiapan Long Run Terpanjang",
+      tags:[{label:"Rest",cls:"tag-rest"}],
+      stats:[{l:"Aktivitas",v:"Nol"},{l:"Karbo",v:"Loading penuh"},{l:"Tidur",v:"Jam 9 malam"}],
+      steps:[
+        {n:"Istirahat total",d:"Zero latihan. Kaki butuh 48 jam sebelum long run 32 km."},
+        {n:"Karbohidrat loading serius",d:"Sarapan: nasi + telur + buah. Makan siang: nasi 2 porsi + ayam. Makan malam lebih awal (jam 6): pasta/nasi + protein ringan."},
+        {n:"Siapkan perlengkapan peak run",d:"4–5 gel/kurma, 2 botol air besar, Garmin full charge, sunscreen, headlamp kalau start sebelum jam 5."},
+        {n:"Tidur jam 9 malam",d:"Bangun jam 4:30 untuk start jam 5:00."}
+      ],
+      tip:"<strong>Besok adalah simulasi marathon sesungguhnya.</strong> Apa yang kamu lakukan besok = apa yang terjadi di race 15 November."
+    },
+    peak_rest_sat: {
+      title:"Rest Aktif Ringan",
+      sub:"Recovery setelah peak long run",
+      tags:[{label:"Rest",cls:"tag-rest"}],
+      stats:[{l:"Aktivitas",v:"Jalan santai"},{l:"Durasi",v:"20–30 mnt"},{l:"Kaki",v:"Elevasi 15 mnt"}],
+      steps:[
+        {n:"Jalan santai 20–30 mnt",d:"Bukan lari. Sirkulasi aktif membantu otot recover."},
+        {n:"Legs up the wall 15 mnt",d:"Berbaring, kaki ke tembok. Mengurangi pembengkakan setelah long run panjang."},
+        {n:"Foam roll ringan betis & IT band",d:"10 mnt. Ringan, bukan agresif."},
+        {n:"Protein tinggi hari ini",d:"83–104g protein (1.6–2g×52kg). Ayam, ikan, telur, tahu/tempe."}
+      ],
+      tip:"<strong>Setelah 32 km,</strong> tubuh butuh 48+ jam. Jangan paksa latihan hari ini — adaptasi aerobik sedang terjadi."
+    },
+    peak_longrun1: {
+      title:"Peak Long Run — 32 km",
+      sub:"Simulasi marathon sesungguhnya",
+      tags:[{label:"PEAK Long Run",cls:"tag-longrun"},{label:"32 km",cls:"tag-run"}],
+      stats:[{l:"Jarak",v:"32 km"},{l:"HR",v:"≤148 bpm"},{l:"Nutrisi",v:"Tiap 40 mnt"}],
+      steps:[
+        {n:"Start subuh jam 05:00 WIB",d:"Wajib. Jam 5 suhu masih 24–26°C vs 33°C jam 10."},
+        {n:"Km 1–10: sangat konservatif",d:"HR 125–135. Pace mungkin 9:30–10:00/km. Tidak apa-apa — simulasi race strategy baru."},
+        {n:"Km 10–20: Z2 penuh",d:"Biarkan pace naik natural. HR yang memimpin, bukan pace."},
+        {n:"Km 20–30: pertahankan, bukan push",d:"Zona kritis. Kalau HR creep ke 145+, jalan. Makan gel km 10, 18, 27."},
+        {n:"Km 30+: mental game",d:"Fokus 1 km ke depan. 'Satu km lagi' diulang sampai finish."},
+        {n:"Recovery 48 jam penuh",d:"Sabtu & Minggu depan istirahat. Ini bukan pilihan."}
+      ],
+      tip:"<strong>Kalau harus memilih:</strong> berhenti di 26 km dengan HR terjaga VS selesaikan 32 km dengan HR meledak → berhenti di 26 km. Latihan Z2 selalu lebih berharga."
+    },
+    peak_longrun2: {
+      title:"Long Run — 28 km",
+      sub:"Volume mulai turun, jaga ritme",
+      tags:[{label:"Long Run",cls:"tag-longrun"},{label:"28 km",cls:"tag-run"}],
+      stats:[{l:"Jarak",v:"28 km"},{l:"HR",v:"≤143 bpm"},{l:"Start",v:"05:00 subuh"}],
+      steps:[
+        {n:"Start subuh jam 05:00",d:""},
+        {n:"Pacing lebih rileks dari peak run",d:"Masih Z2 ketat tapi boleh sedikit lebih natural. HR 130–143."},
+        {n:"Race pace 5 km di tengah (km 10–15)",d:"Latihan feel race pace di tengah long run — mensimulasikan kondisi setelah 10 km."},
+        {n:"Nutrisi & hidrasi seperti biasa",d:"Gel tiap 45 mnt, minum tiap 20 mnt."},
+        {n:"Recovery protokol lengkap",d:"Minum, makan, kaki elevasi, foam roll."}
+      ],
+      tip:"<strong>Ini long run terakhir yang panjang.</strong> Minggu depan mulai taper. Nikmati dan jaga dengan baik."
+    },
+    taper_easy: {
+      title:"Easy Run — Taper",
+      sub:"Volume turun, kaki segar",
+      tags:[{label:"Lari",cls:"tag-run"},{label:"Taper",cls:"tag-rest"}],
+      stats:[{l:"Jarak",v:ti==0?"5 km":"4 km"},{l:"HR",v:"≤135 bpm"},{l:"Effort",v:"Sangat santai"}],
+      steps:[
+        {n:`${ti==0?"5":"4"} km easy, sangat pelan`,d:"Volume turun 40%. Taper adalah bagian training — tubuh menyimpan energi untuk race."},
+        {n:"JANGAN tes kecepatan",d:"Kaki terasa segar? Itu energi yang seharusnya untuk race 15 November. Jangan dipakai sekarang."},
+        {n:"Fokus teknik: cadence 170–172",d:"Rasakan postur lari yang efisien. Ini sesi maintenance, bukan workout."}
+      ],
+      tip:"<strong>Taper anxiety adalah nyata</strong> — kaki berat, overthinking, mau tambah latihan. Ini normal dialami semua pelari. Percayai prosesnya."
+    },
+    taper_str: {
+      title:"Mini Strength — Aktivasi",
+      sub:"25 mnt · bukan training, hanya aktivasi",
+      tags:[{label:"Strength",cls:"tag-str"},{label:"Mini",cls:"tag-rest"}],
+      stats:[{l:"Durasi",v:"25 mnt"},{l:"Beban",v:"Turun 40%"},{l:"Tujuan",v:"Aktivasi saja"}],
+      steps:[
+        {n:"Hip activation circuit — 10 mnt",d:"Clamshell 2×10/sisi, hip thrust bodyweight 2×10, glute bridge 2×15. Tanpa beban tambahan."},
+        {n:"Core ringan — 10 mnt",d:"Dead bug 2×8/sisi, bird dog 2×8/sisi. Aktivasi, bukan training."},
+        {n:"Jangan sampai lelah",d:"Kalau terasa lelah, kamu terlalu keras. Harus terasa seperti pemanasan ringan."}
+      ],
+      tip:"<strong>Strength terakhir sebelum race.</strong> Race week: tidak ada strength sama sekali."
+    },
+    taper_race_pace: {
+      title:"Race Pace Run",
+      sub:"6–8 km · konfirmasi kesiapan",
+      tags:[{label:"Race Pace",cls:"tag-run"}],
+      stats:[{l:"Total",v:"6–8 km"},{l:"Race pace",v:"3 km @ 8:10/km"},{l:"Tujuan",v:"Konfirmasi feel"}],
+      steps:[
+        {n:"Warm-up 10 mnt easy",d:""},
+        {n:"3 km di target race pace (8:10/km)",d:"Rasakan. Manageable atau terlalu keras? Catat HR di pace ini untuk pacing decision race day."},
+        {n:"Cool-down 15 mnt sangat pelan",d:"Lebih panjang dari biasa — jaga otot tidak kaku."},
+        {n:"Selesai. Tidak perlu lebih.",d:"Total 6–8 km sudah cukup."}
+      ],
+      tip:"<strong>Ini latihan keras terakhir.</strong> Kamis–Jumat: ringan atau istirahat. Sabtu: shakeout saja."
+    },
+    taper_cross: {
+      title:"Cross Ringan + Visualisasi",
+      sub:"30 mnt + persiapan mental race",
+      tags:[{label:"Cross",cls:"tag-cross"}],
+      stats:[{l:"Cross",v:"20–30 mnt"},{l:"Visualisasi",v:"10 mnt"},{l:"Perlengkapan",v:"Dicek malam ini"}],
+      steps:[
+        {n:"Jalan santai atau renang 20–30 mnt",d:"Z1 saja. Sirkulasi tanpa stress."},
+        {n:"Foam roll ringan — betis & IT band",d:"10 mnt. Ringan."},
+        {n:"Visualisasi race 10 mnt",d:"Tutup mata. Bayangkan: km 1 yang ramai tapi kamu sabar. Km 20 berat tapi napas terkontrol. Km 40 masih bergerak. Finish line 15 November."},
+        {n:"Cek perlengkapan race",d:"Sepatu race (sudah dites sebelumnya!), bib, gel, pakaian, Garmin, sunscreen, vaseline anti-lecet."}
+      ],
+      tip:"<strong>Race plan hapalkan:</strong> Km 1–10: HR 130–137 meski semua orang ngacir. Km 10–30: HR 138–145. Km 30+: keluarkan sisa."
+    },
+    taper_rest: {
+      title:"Rest Total",
+      sub:"Simpan semua energi untuk race",
+      tags:[{label:"Rest",cls:"tag-rest"}],
+      stats:[{l:"Aktivitas",v:"Nol lari"},{l:"Karbo",v:"Loading besar"},{l:"Tidur",v:"Jam 9 malam"}],
+      steps:[
+        {n:"Tidak ada latihan apapun",d:"Zero. Kaki butuh istirahat."},
+        {n:"Karbohidrat loading",d:"3× makan dengan porsi karbo tinggi. Malam sebelum race: pasta/nasi + protein ringan jam 6."},
+        {n:"Hidrasi 2.5–3 liter",d:"Urin jernih sepanjang hari. Jangan baru minum banyak besok pagi."},
+        {n:"Matikan notifikasi grup lari",d:"Jangan scrolling media sosial pelari lain — bisa memicu kecemasan tidak perlu."},
+        {n:"Tidur jam 9 malam",d:"Race pagi = bangun subuh."}
+      ],
+      tip:"<strong>Tidak bisa meningkatkan kebugaran dalam 24 jam terakhir.</strong> Yang bisa dilakukan hanya merusak persiapan. Makan cukup, tidur cukup, tidak overthinking."
+    },
+    shakeout: {
+      title:"Shakeout Run",
+      sub:"3–4 km · 1 hari sebelum race 15 Nov",
+      tags:[{label:"Shakeout",cls:"tag-run"}],
+      stats:[{l:"Jarak",v:"3–4 km"},{l:"Pace",v:"Sangat pelan"},{l:"Durasi",v:"Max 30 mnt"}],
+      steps:[
+        {n:"3–4 km sangat pelan",d:"Ini bukan training. Keluarkan kekakuan dari kaki dan tenangkan kepala. Pace 11–12 mnt/km."},
+        {n:"4× stride pendek di akhir",d:"4× 80 meter agak cepat (bukan sprint), recovery jalan penuh. Aktifkan fast-twitch tanpa menguras energi."},
+        {n:"Selesai dalam 30 menit",d:"Pulang, istirahat."},
+        {n:"Race morning: bangun jam 03:30–04:00",d:"Sarapan jam 04:00 (roti + selai kacang / pisang + oatmeal). Minum 500 ml air. Tiba di lokasi 45 mnt sebelum start."}
+      ],
+      tip:"<strong>Mantras race day:</strong> 'Mulai pelan, finish kencang.' · 'HR dulu, pace kemudian.' · 'Km 30 kamu akan berterima kasih pada dirimu yang sabar di km 5.'"
+    },
+    race_day: {
+      title:"🏅 RACE DAY — Borobudur Marathon",
+      sub:"Minggu 15 November 2026 · Target: 5:30–5:45",
+      tags:[{label:"RACE DAY!",cls:"tag-race"},{label:"Target 5:30–5:45",cls:"tag-race"}],
+      stats:[{l:"Target",v:"5:30–5:45"},{l:"Pace awal",v:"8:30/km"},{l:"Gel",v:"Tiap 40 mnt"}],
+      steps:[
+        {n:"Km 1–10: SABAR — HR 128–135",d:"Semua orang berlari cepat. Kamu tidak. HR 128–135. Pace 8:30–8:45/km meski dipepet orang. Ini yang menentukan km 35+."},
+        {n:"Km 10–20: temukan ritme — HR 138–145",d:"Naikkan natural ke HR 138–145. Pace mungkin sudah ke 8:10–8:20/km. Makan gel km 10."},
+        {n:"Km 20–30: pertahankan & makan",d:"Tidak perlu naikkan pace. Gel tiap 40 mnt. Minum di setiap pos air. Gel km 20 dan 27."},
+        {n:"Km 30–35: ujian sesungguhnya",d:"Kalau sudah sabar dari awal, ada energi di sini. Kalau sangat berat: jalan 2 mnt lalu lari lagi. Terus bergerak."},
+        {n:"Km 38–42: KELUARKAN SEMUA",d:"Cadence naik, arm swing aktif, pandangan ke depan. Habiskan semua di sini."},
+        {n:"FINISH 🎉 Rayakan sepenuhnya!",d:"Foto medali, peluk semua orang yang menunggu. Kamu baru selesaikan marathon ke-3 — kemungkinan besar dengan PR baru."}
+      ],
+      tip:"<strong>Apapun waktunya hari ini,</strong> kamu sudah menjalani 20 minggu persiapan yang benar. Kalau target 5:30–5:45 tercapai: luar biasa. Kalau tidak: data di Garmin, kita analisis untuk race ke-4. Yang terpenting — selesai, sehat, tanpa cedera. 🏅"
+    },
+    longrun_taper: {
+      title:`Long Run ${phase==4?lr[4][Math.min(ti,2)]:16} km`,
+      sub:"Taper — jarak turun, Z2 tetap",
+      tags:[{label:"Long Run",cls:"tag-longrun"},{label:"Taper",cls:"tag-rest"}],
+      stats:[{l:"Jarak",v:`${phase==4?lr[4][Math.min(ti,2)]:16} km`},{l:"HR",v:"≤143 bpm"},{l:"Effort",v:"Santai"}],
+      steps:[
+        {n:`${phase==4?lr[4][Math.min(ti,2)]:16} km easy Z2`,d:"Volume turun signifikan. Jangan kaget — ini sengaja. Tubuh menyimpan energi."},
+        {n:"Pace lebih bebas dari biasanya",d:"Kalau natural terasa lebih cepat dengan HR yang sama, biarkan. Ini tanda aerobik base yang membaik."},
+        {n:"Nutrisi & hidrasi seperti race",d:"Tetap latih race nutrition timing meski jarak lebih pendek."},
+        {n:"Recovery seperti biasa",d:"Minum, makan, kaki elevasi, foam roll."}
+      ],
+      tip:"<strong>Long run taper terasa terlalu pendek</strong> — itu bagus. Kaki harus segar di race day, bukan kelelahan."
+    }
+  };
+
+  // Match type to detail
+  const map = {
+    "run_base": DETAILS.run_base,
+    "run_drill": DETAILS.run_drill,
+    "str_a": DETAILS.str_a,
+    "str_b": DETAILS.str_b,
+    "str_a_plus": DETAILS.str_a_plus,
+    "str_b_adv": DETAILS.str_b_adv,
+    "cross": DETAILS.cross,
+    "cross_build": DETAILS.cross_build,
+    "prep": DETAILS.prep,
+    "longrun_base": DETAILS.longrun_base,
+    "longrun_build": DETAILS.longrun_build,
+    "longrun_taper": DETAILS.longrun_taper,
+    "tempo": DETAILS.tempo,
+    "peak_easy": DETAILS.peak_easy,
+    "peak_str": DETAILS.peak_str,
+    "peak_tempo": DETAILS.peak_tempo,
+    "peak_cross": DETAILS.peak_cross,
+    "peak_rest_fri": DETAILS.peak_rest_fri,
+    "peak_rest_sat": DETAILS.peak_rest_sat,
+    "peak_longrun1": DETAILS.peak_longrun1,
+    "peak_longrun2": DETAILS.peak_longrun2,
+    "taper_easy": DETAILS.taper_easy,
+    "taper_str": DETAILS.taper_str,
+    "taper_race_pace": DETAILS.taper_race_pace,
+    "taper_cross": DETAILS.taper_cross,
+    "taper_rest": DETAILS.taper_rest,
+    "shakeout": DETAILS.shakeout,
+    "race_day": DETAILS.race_day
+  };
+  return map[type] || DETAILS.run_base;
+}
+
+// ── BUILD SCHEDULE ──
+function buildSchedule() {
+  const start = new Date("2026-06-22");
+  const weeks = [];
+  for (let w = 0; w < 20; w++) {
+    const wn = w + 1;
+    const phase = wn <= 7 ? 1 : wn <= 15 ? 2 : wn <= 17 ? 3 : 4;
+    const bi = wn - 8;
+    const pi = wn - 16;
+    const ti = wn - 18;
+    const weekStart = new Date(start); weekStart.setDate(start.getDate() + w*7);
+
+    // Long run distances
+    const lrDists = {1:[14,14,16,16,18,18,18], 2:[22,22,24,24,26,26,28,28], 3:[32,28], 4:[16,10]};
+    const lr = phase==1 ? lrDists[1][wn-1] : phase==2 ? lrDists[2][bi] : phase==3 ? lrDists[3][pi] : (ti<2 ? lrDists[4][ti] : 4);
+
+    // Tempo duration
+    const tempoDur = phase==2 ? Math.min(20 + Math.floor(bi/2)*5, 30) : 25;
+
+    const dayTypes = [
+      // Mon
+      phase==1?"run_base": phase==2?"run_base": phase==3?"peak_easy":"taper_easy",
+      // Tue
+      phase==1?"str_a": phase==2?"str_a_plus": phase==3?"peak_str":"taper_str",
+      // Wed
+      phase==1?"run_drill": phase==2?"tempo": phase==3?"peak_tempo":"taper_race_pace",
+      // Thu
+      phase==1?"cross": phase==2?"cross_build": phase==3?"peak_cross":"taper_cross",
+      // Fri
+      phase==1?"str_b": phase==2?"str_b_adv": phase==3?(pi==0?"peak_str":"peak_rest_fri"): (ti<2?"taper_rest":"taper_rest"),
+      // Sat
+      phase==1?"prep": phase==2?"prep": phase==3?(pi==0?"peak_rest_fri":"peak_rest_sat"): (ti<2?"prep":"shakeout"),
+      // Sun
+      phase==1?"longrun_base": phase==2?"longrun_build": phase==3?(pi==0?"peak_longrun1":"peak_longrun2"): (ti<2?"longrun_taper":"race_day"),
+    ];
+
+    const dayLabels = [
+      phase==1?`${wn<=3?5:6} km · HR ≤143`:`${wn<=11?6:wn<=15?7:7} km · HR ≤143`,
+      phase<=2?"Lower body · Glutes 45 mnt": phase==3?"35 mnt · No plyometric":"25 mnt · aktivasi saja",
+      phase==1?"5 km Z2 + cadence drill":`8–10 km · Tempo ${tempoDur} mnt Z3`,
+      phase<=2?"Renang/yoga + foam roll 15 mnt":"45 mnt ringan + foam roll",
+      phase<=2?"Core & Upper 45 mnt": phase==3&&pi==0?"Core maintenance":"Rest · Simpan energi",
+      phase<=2?"Karbo loading · Tidur jam 9": phase==3&&pi==0?"REST TOTAL · Karbo loading":"Rest aktif · jalan santai",
+      `${lr} km · HR ≤143 · Subuh 05:00${wn==20?" 🏅 RACE DAY":""}`,
+    ];
+
+    const dotTypes = ["run","str","tempo","cross","str","prep","longrun"];
+    if (phase >= 2) dotTypes[2] = "tempo";
+    if (wn == 20) dotTypes[6] = "race";
+
+    const days = [];
+    for (let d = 0; d < 7; d++) {
+      const dd = new Date(weekStart); dd.setDate(weekStart.getDate() + d);
+      days.push({
+        date: dd,
+        isoDate: toISO(dd),
+        dayName: DAYS_ID[d],
+        type: dayTypes[d],
+        dotType: dotTypes[d],
+        label: d==6 && wn==20 ? "🏅 RACE DAY" :
+               d==5 && phase==4 && ti==2 ? "Shakeout Run" :
+               d==6 ? `Long Run ${lr} km` :
+               ["Easy Run","Strength A","Run + Drill / Tempo","Cross + Mobility","Strength B","Rest + Prep"][d],
+        detail: dayLabels[d],
+        wn, phase, bi, pi, ti
+      });
+    }
+
+    weeks.push({ wn, phase, weekStart, days,
+      label: `${dateStr(weekStart)} – ${dateStr(new Date(weekStart.getTime()+6*86400000))}`,
+      vol: `~${phase==1?[35,35,38,38,42,42,42][wn-1]:phase==2?[55,55,58,58,62,62,65,65][bi]:phase==3?[70,65][pi]:[40,30,10][ti]} km`,
+    });
+  }
+  return weeks;
+}
+
+const WEEKS = buildSchedule();
+let curPhase = 1;
+let openWeeks = new Set();
+
+// ── RENDER PHASE TABS ──
+function renderTabs() {
+  const el = document.getElementById("phaseTabs");
+  el.innerHTML = [1,2,3,4].map(p => {
+    const label = {1:"Base (7 mgg)",2:"Build (8 mgg)",3:"Peak (2 mgg)",4:"Taper (3 mgg)"}[p];
+    return `<button class="phase-btn${p==curPhase?" active-p"+p:""}" onclick="setPhase(${p})">${label}</button>`;
+  }).join("");
+}
+
+// ── RENDER WEEKS ──
+function renderWeeks() {
+  document.getElementById("phaseInfo").innerHTML = PHASES[curPhase].info;
+  const filtered = WEEKS.filter(w => w.phase == curPhase);
+  const container = document.getElementById("weeksContainer");
+  container.innerHTML = "";
+
+  filtered.forEach(w => {
+    const isOpen = openWeeks.has(w.wn);
+    const todayInWeek = w.days.some(d => d.isoDate == TODAY_STR);
+
+    const group = document.createElement("div");
+    group.className = "week-group";
+    group.id = `week-${w.wn}`;
+
+    // Header
+    const hdr = document.createElement("div");
+    hdr.className = `week-header${!isOpen?" collapsed":""}${todayInWeek?" today-ring":""}`;
+    hdr.innerHTML = `
+      <div class="wh-left">
+        <span class="week-num">Minggu ${w.wn}</span>
+        <span class="week-date">${w.label}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <span class="week-vol">${w.vol}</span>
+        <svg class="chevron${isOpen?" open":""}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+      </div>`;
+    hdr.onclick = () => toggleWeek(w.wn);
+    group.appendChild(hdr);
+
+    // Days
+    const daysEl = document.createElement("div");
+    daysEl.className = `week-days${!isOpen?" hidden":""}`;
+    daysEl.id = `days-${w.wn}`;
+
+    w.days.forEach(d => {
+      const isToday = d.isoDate == TODAY_STR;
+      const row = document.createElement("div");
+      row.className = `day-row${isToday?" today-ring":""}`;
+      row.innerHTML = `
+        <div class="day-dot dot-${d.dotType}"></div>
+        <div class="day-info">
+          <div class="day-name-date${isToday?" today-mark":""}">${d.dayName}, ${dateStr(d.date)}${isToday?" · Hari ini":""}</div>
+          <div class="day-label">${d.label}</div>
+          <div class="day-detail-short">${d.detail}</div>
+        </div>
+        <div class="day-chevron">›</div>`;
+      row.onclick = () => openSheet(d);
+      daysEl.appendChild(row);
+    });
+
+    group.appendChild(daysEl);
+    container.appendChild(group);
+  });
+}
+
+function toggleWeek(wn) {
+  if (openWeeks.has(wn)) openWeeks.delete(wn);
+  else openWeeks.add(wn);
+  const el = document.getElementById(`days-${wn}`);
+  const hdr = el.previousElementSibling;
+  const chevron = hdr.querySelector(".chevron");
+  if (openWeeks.has(wn)) {
+    el.classList.remove("hidden");
+    hdr.classList.remove("collapsed");
+    chevron.classList.add("open");
+  } else {
+    el.classList.add("hidden");
+    hdr.classList.add("collapsed");
+    chevron.classList.remove("open");
+  }
+}
+
+function setPhase(p) {
+  curPhase = p;
+  renderTabs();
+  renderWeeks();
+}
+
+// ── BOTTOM SHEET ──
+function openSheet(d) {
+  const data = getDayData(d.type, d.wn, 0, d.phase);
+  document.getElementById("shDayLabel").textContent = `${d.dayName}, ${dateStr(d.date)}${d.isoDate==TODAY_STR?" · Hari ini":""}`;
+  document.getElementById("shTitle").textContent = data.title;
+  document.getElementById("shSub").textContent = data.sub;
+
+  document.getElementById("shTags").innerHTML = data.tags.map(t =>
+    `<span class="tag ${t.cls}">${t.label}</span>`).join("");
+
+  document.getElementById("shStats").innerHTML = data.stats.map(s =>
+    `<div class="stat-box"><div class="stat-label">${s.l}</div><div class="stat-val">${s.v}</div></div>`).join("");
+
+  const cls = {run:"sc-run",str:"sc-str",cross:"sc-cross",longrun_base:"sc-longrun",longrun_build:"sc-longrun",longrun_taper:"sc-longrun",tempo:"sc-tempo",prep:"sc-prep",rest:"sc-rest",race_day:"sc-race",peak_easy:"sc-run",peak_str:"sc-str",peak_tempo:"sc-tempo",peak_cross:"sc-cross",peak_rest_fri:"sc-rest",peak_rest_sat:"sc-rest",peak_longrun1:"sc-longrun",peak_longrun2:"sc-longrun",taper_easy:"sc-run",taper_str:"sc-str",taper_race_pace:"sc-run",taper_cross:"sc-cross",taper_rest:"sc-rest",shakeout:"sc-run",run_base:"sc-run",run_drill:"sc-run",str_a:"sc-str",str_b:"sc-str",str_a_plus:"sc-str",str_b_adv:"sc-str",cross_build:"sc-cross"};
+  const sc = cls[d.type] || "sc-run";
+
+  document.getElementById("shSteps").innerHTML = data.steps.map((s,i) =>
+    `<div class="step-item">
+      <div class="step-circle ${sc}">${i+1}</div>
+      <div class="step-content">
+        <div class="step-name">${s.n}</div>
+        ${s.d?`<div class="step-desc">${s.d}</div>`:""}
+      </div>
+    </div>`).join("");
+
+  document.getElementById("shTip").innerHTML = data.tip;
+  document.getElementById("sheetOverlay").classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closeSheet(e) {
+  if (!e || e.target === document.getElementById("sheetOverlay") || e.currentTarget?.classList.contains("close-btn")) {
+    document.getElementById("sheetOverlay").classList.remove("open");
+    document.body.style.overflow = "";
+  }
+}
+
+// Swipe down to close sheet
+let touchStartY = 0;
+document.getElementById("sheet").addEventListener("touchstart", e => { touchStartY = e.touches[0].clientY; }, {passive:true});
+document.getElementById("sheet").addEventListener("touchmove", e => {
+  const delta = e.touches[0].clientY - touchStartY;
+  if (delta > 80) closeSheet({target: document.getElementById("sheetOverlay")});
+}, {passive:true});
+
+// ── JUMP TO TODAY ──
+function jumpToToday() {
+  const todayWeek = WEEKS.find(w => w.days.some(d => d.isoDate == TODAY_STR));
+  if (!todayWeek) return;
+  if (curPhase !== todayWeek.phase) { curPhase = todayWeek.phase; renderTabs(); renderWeeks(); }
+  if (!openWeeks.has(todayWeek.wn)) { openWeeks.add(todayWeek.wn); renderWeeks(); }
+  setTimeout(() => {
+    const el = document.getElementById(`week-${todayWeek.wn}`);
+    if (el) el.scrollIntoView({behavior:"smooth", block:"start"});
+  }, 100);
+}
+
+// ── INIT ──
+// Auto-open today's week
+const todayWeek = WEEKS.find(w => w.days.some(d => d.isoDate == TODAY_STR));
+if (todayWeek) { curPhase = todayWeek.phase; openWeeks.add(todayWeek.wn); }
+else openWeeks.add(1);
+
+renderTabs();
+renderWeeks();
+</script>
+</body>
+</html>
